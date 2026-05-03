@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow | Admin Register</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;overscroll-behavior:none;}
+    html{background:radial-gradient(circle at top right,rgba(94,234,212,.16),transparent 22%),radial-gradient(circle at 20% 25%,rgba(124,92,255,.16),transparent 20%),linear-gradient(180deg,#081027,#020712);background-attachment:fixed;background-size:100% 100%;}
+    body{background:transparent;color:#eef3ff;min-height:100vh;}
+    .auth-card{background:rgba(17,29,58,.96);border:1px solid rgba(255,255,255,.08);}
+    .form-control{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.12)!important;color:#eef3ff!important;border-radius:14px!important;}
+    .form-control::placeholder{color:#94acf7;}
+    .form-label{color:#94acf7;}
+    .btn-grad{background:linear-gradient(135deg,#5eead4,#7c5cff);border:none;color:#031022;font-weight:700;}
+    .btn-grad:hover{opacity:.88;color:#031022;}
+    .alert-custom{background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.18);color:#bdfaff;border-radius:14px;}
+  </style>
+</head>
+<body class="d-flex align-items-center justify-content-center p-3">
+  <div class="auth-card rounded-4 p-4 p-md-5 w-100" style="max-width:480px;">
+    <h1 class="fw-bold mb-2">Admin registration</h1>
+    <p class="mb-4" style="color:#94acf7;">Create a new admin account for the TaskFlow console.</p>
+    <form id="admin-register-form">
+      <div class="mb-3">
+        <label class="form-label">Full name</label>
+        <input id="signup-name" type="text" class="form-control" required placeholder="Jane Doe"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input id="signup-email" type="email" class="form-control" required placeholder="admin@company.com"/>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <input id="signup-password" type="password" class="form-control" required placeholder="••••••••"/>
+      </div>
+      <button type="submit" class="btn btn-grad w-100 py-3 rounded-pill">Create account</button>
+      <div id="register-alert" class="alert-custom p-3 mt-3 d-none"></div>
+    </form>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mt-4">
+      <a href="admin-login.html" style="color:#5eead4;font-weight:700;text-decoration:none;">Back to login</a>
+      <a href="member-register.html" style="color:#5eead4;font-weight:700;text-decoration:none;">Member register</a>
+    </div>
+  </div>
+  <script>
+    const API_BASE='http://localhost:5000';
+    const cu=localStorage.getItem('user'),ct=localStorage.getItem('token'),cc=cu?JSON.parse(cu):null;
+    if(ct&&cc){if(cc.role==='admin')window.location.href='admin.html';else if(cc.role==='member')window.location.href='member.html';}
+    const alertBox=document.getElementById('register-alert');
+    function showAlert(m){if(!m){alertBox.classList.add('d-none');return;}alertBox.textContent=m;alertBox.classList.remove('d-none');}
+    document.getElementById('admin-register-form').addEventListener('submit',async e=>{
+      e.preventDefault();showAlert('');
+      const name=document.getElementById('signup-name').value.trim();
+      const email=document.getElementById('signup-email').value.trim();
+      const password=document.getElementById('signup-password').value;
+      try{
+        const r=await fetch(`${API_BASE}/api/auth/signup`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,role:'admin'})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(d.message||'Register failed.');
+        localStorage.setItem('token',d.token);localStorage.setItem('user',JSON.stringify(d.user));
+        window.location.href='admin.html';
+      }catch(err){showAlert(err.message);}
+    });
+  </script>
+</body>
+</html>

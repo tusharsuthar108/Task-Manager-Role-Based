@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow | Member Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;overscroll-behavior:none;}
+    html{background:radial-gradient(circle at top left,rgba(56,194,255,.18),transparent 24%),radial-gradient(circle at right,rgba(124,92,255,.12),transparent 18%),linear-gradient(180deg,#08111f,#030814);background-attachment:fixed;background-size:100% 100%;}
+    body{background:transparent;color:#eef3ff;min-height:100vh;}
+    .auth-card{background:rgba(15,23,44,.95);border:1px solid rgba(255,255,255,.08);}
+    .form-control{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.12)!important;color:#eef3ff!important;border-radius:14px!important;}
+    .form-control::placeholder{color:#9abbd5;}
+    .form-label{color:#9abbd5;}
+    .btn-grad{background:linear-gradient(135deg,#38c2ff,#7c5cff);border:none;color:#031022;font-weight:700;}
+    .btn-grad:hover{opacity:.88;color:#031022;}
+    .alert-custom{background:rgba(56,194,255,.12);border:1px solid rgba(56,194,255,.18);color:#cff4ff;border-radius:14px;}
+  </style>
+</head>
+<body class="d-flex align-items-center justify-content-center p-3">
+  <div class="auth-card rounded-4 p-4 p-md-5 w-100" style="max-width:480px;">
+    <h1 class="fw-bold mb-2">Member login</h1>
+    <p class="mb-4" style="color:#9abbd5;">Sign in to your member dashboard and manage your assigned tasks.</p>
+    <form id="member-login-form">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input id="login-email" type="email" class="form-control" required placeholder="team@company.com"/>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <input id="login-password" type="password" class="form-control" required placeholder="••••••••"/>
+      </div>
+      <button type="submit" class="btn btn-grad w-100 py-3 rounded-pill">Sign in</button>
+      <div id="login-alert" class="alert-custom p-3 mt-3 d-none"></div>
+    </form>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mt-4">
+      <a href="member-register.html" style="color:#38c2ff;font-weight:700;text-decoration:none;">Create a member account</a>
+      <a href="admin-login.html" style="color:#38c2ff;font-weight:700;text-decoration:none;">Admin login</a>
+    </div>
+  </div>
+  <script>
+    const API_BASE='http://localhost:5000';
+    const cu=localStorage.getItem('user'),ct=localStorage.getItem('token'),cc=cu?JSON.parse(cu):null;
+    if(ct&&cc){if(cc.role==='admin')window.location.href='admin.html';else if(cc.role==='member')window.location.href='member.html';}
+    const alertBox=document.getElementById('login-alert');
+    function showAlert(m){if(!m){alertBox.classList.add('d-none');return;}alertBox.textContent=m;alertBox.classList.remove('d-none');}
+    document.getElementById('member-login-form').addEventListener('submit',async e=>{
+      e.preventDefault();showAlert('');
+      const email=document.getElementById('login-email').value.trim();
+      const password=document.getElementById('login-password').value;
+      try{
+        const r=await fetch(`${API_BASE}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(d.message||'Login failed.');
+        if(d.user.role!=='member')throw new Error('This account is not a member.');
+        localStorage.setItem('token',d.token);localStorage.setItem('user',JSON.stringify(d.user));
+        window.location.href='member.html';
+      }catch(err){showAlert(err.message);}
+    });
+  </script>
+</body>
+</html>

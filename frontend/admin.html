@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow | Admin Console</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;overscroll-behavior:none;}
+    html{background:radial-gradient(circle at top left,rgba(124,92,255,.2),transparent 20%),radial-gradient(circle at 85% 20%,rgba(94,234,212,.1),transparent 20%),linear-gradient(180deg,#050a17,#071323);background-attachment:fixed;background-size:100% 100%;}
+    body{background:transparent;color:#eef3ff;min-height:100vh;}
+    .topnav{position:sticky;top:0;z-index:100;background:rgba(4,8,21,.85);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07);}
+    .brand-text{background:linear-gradient(135deg,#7c5cff,#5eecf4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:800;font-size:1.2rem;}
+    .panel{background:rgba(11,20,39,.94);border:1px solid rgba(255,255,255,.08);border-radius:1.5rem;}
+    .stat-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:1.2rem;min-height:110px;}
+    .form-control,.form-select{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.12)!important;color:#eef3ff!important;border-radius:12px!important;}
+    .form-control::placeholder{color:#9db1e0;}
+    .form-label{color:#9db1e0;}
+    .form-select option{background:#0c1830;color:#eef3ff;}
+    .btn-grad{background:linear-gradient(135deg,#7c5cff,#5eecf4);border:none;color:#031022;font-weight:700;}
+    .btn-grad:hover{opacity:.88;color:#031022;}
+    .btn-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#eef3ff;}
+    .btn-ghost:hover{background:rgba(124,92,255,.2);color:#eef3ff;}
+    .tab-btn{background:rgba(255,255,255,.06);border:none;color:#eef3ff;border-radius:12px;padding:10px 18px;cursor:pointer;transition:background .2s;}
+    .tab-btn.active,.tab-btn:hover{background:rgba(124,92,255,.22);}
+    .tab-content-panel{display:none;}.tab-content-panel.active{display:block;}
+    .table{color:#eef3ff;--bs-table-bg:transparent;--bs-table-color:#eef3ff;--bs-table-hover-bg:rgba(255,255,255,.04);--bs-table-hover-color:#eef3ff;--bs-table-striped-color:#eef3ff;}
+    .table th{color:#9db1e0;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;border-color:rgba(255,255,255,.08);}
+    .table td{color:#eef3ff;border-color:rgba(255,255,255,.08);}
+    .badge-todo{background:rgba(251,191,36,.16);color:#fbbf24;}
+    .badge-in-progress{background:rgba(124,92,255,.16);color:#a78bfa;}
+    .badge-done{background:rgba(94,234,212,.16);color:#5eead4;}
+    .btn-tbl{font-size:.78rem;padding:5px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#eef3ff;}
+    .btn-tbl:hover{background:rgba(255,255,255,.13);color:#eef3ff;}
+    .btn-tbl-prog{background:rgba(124,92,255,.14);color:#a78bfa;border-color:rgba(124,92,255,.25);}
+    .btn-tbl-done{background:rgba(94,234,212,.12);color:#5eead4;border-color:rgba(94,234,212,.22);}
+    .btn-tbl-del{background:rgba(251,113,133,.12);color:#fb7185;border-color:rgba(251,113,133,.22);}
+    .alert-err{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.18);color:#fda4af;border-radius:12px;}
+    .alert-ok{background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.2);color:#5eead4;border-radius:12px;}
+    .callout{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:1.2rem;}
+  </style>
+</head>
+<body>
+  <!-- Sticky navbar -->
+  <nav class="topnav px-4 py-3 d-flex justify-content-between align-items-center">
+    <span class="brand-text">TaskFlow Admin</span>
+    <button id="nav-logout-btn" class="btn btn-grad btn-sm rounded-pill px-3 d-none">Logout</button>
+  </nav>
+
+  <div class="container-xl py-4 px-3 px-md-4">
+    <section id="app-screen" class="d-none">
+      <!-- Overview + Quick actions -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="panel p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;letter-spacing:.16em;">Admin dashboard</p><h4 class="mb-0 fw-bold">Overview</h4></div>
+              <div class="d-flex gap-2 flex-wrap">
+                <button id="show-projects" class="btn btn-ghost btn-sm rounded-pill">Projects</button>
+                <button id="show-tasks" class="btn btn-ghost btn-sm rounded-pill">Tasks</button>
+                <button id="show-users" class="btn btn-ghost btn-sm rounded-pill">Users</button>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-6 col-md-4"><div class="stat-card p-3"><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;">Total tasks</p><h3 class="fw-bold mb-0" id="admin-total-tasks">0</h3></div></div>
+              <div class="col-6 col-md-4"><div class="stat-card p-3"><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;">Open now</p><h3 class="fw-bold mb-0" id="admin-todo-count">0</h3></div></div>
+              <div class="col-6 col-md-4"><div class="stat-card p-3"><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;">Projects</p><h3 class="fw-bold mb-0" id="admin-total-projects">0</h3></div></div>
+              <div class="col-6 col-md-4"><div class="stat-card p-3"><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;">Done</p><h3 class="fw-bold mb-0" id="admin-done-count">0</h3></div></div>
+              <div class="col-6 col-md-4"><div class="stat-card p-3"><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;">Overdue</p><h3 class="fw-bold mb-0" id="admin-overdue-count">0</h3></div></div>
+              <div class="col-6 col-md-4"><div class="stat-card p-3"><p class="text-uppercase mb-1" style="color:#9db1e0;font-size:.78rem;">Team size</p><h3 class="fw-bold mb-0" id="admin-total-users">0</h3></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="panel p-4 h-100">
+            <h5 class="fw-bold mb-3">Quick actions</h5>
+            <div class="d-grid gap-2 mb-3">
+              <button id="open-project-form" class="btn btn-grad rounded-pill py-2">＋ New project</button>
+              <button id="open-task-form" class="btn btn-ghost rounded-pill py-2">✦ New task</button>
+              <button id="open-users-list" class="btn btn-ghost rounded-pill py-2">↻ Refresh data</button>
+            </div>
+            <div class="callout p-3">
+              <strong>Welcome back, admin.</strong>
+              <p class="mb-0 mt-1 small" style="color:#9db1e0;">Manage projects, assign tasks, and review member activity.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs panel -->
+      <div class="panel p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="tab-btn active" data-tab="tab-projects">Projects</button>
+            <button class="tab-btn" data-tab="tab-tasks">Tasks</button>
+            <button class="tab-btn" data-tab="tab-users">Users</button>
+          </div>
+          <button id="logout-action" class="btn btn-ghost btn-sm rounded-pill">Logout</button>
+        </div>
+
+        <div id="tab-projects" class="tab-content-panel active">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">Projects</h5>
+            <button id="create-project-button" class="btn btn-grad btn-sm rounded-pill px-3">+ Add project</button>
+          </div>
+          <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Name</th><th>Owner</th><th>Members</th><th>Created</th><th>Actions</th></tr></thead><tbody id="projects-table"></tbody></table></div>
+        </div>
+
+        <div id="tab-tasks" class="tab-content-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">Tasks</h5>
+            <button id="create-task-button" class="btn btn-grad btn-sm rounded-pill px-3">+ Add task</button>
+          </div>
+          <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Title</th><th>Project</th><th>Assigned</th><th>Status</th><th>Priority</th><th>Due</th><th>Actions</th></tr></thead><tbody id="tasks-table"></tbody></table></div>
+        </div>
+
+        <div id="tab-users" class="tab-content-panel">
+          <h5 class="fw-bold mb-3">Users</h5>
+          <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody id="users-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- Project form -->
+      <div id="project-form-panel" class="panel p-4 mb-4 d-none">
+        <h5 class="fw-bold mb-4">Create new project</h5>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Project name</label><input id="project-name" class="form-control" placeholder="Project Apollo"/></div>
+          <div class="col-md-6"><label class="form-label">Invite members</label><select id="project-members" class="form-select" multiple size="4"></select></div>
+          <div class="col-12"><label class="form-label">Description</label><textarea id="project-description" class="form-control" rows="3" placeholder="Project goals and background."></textarea></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button id="save-project" class="btn btn-grad rounded-pill px-4">Save project</button>
+          <button id="cancel-project" class="btn btn-ghost rounded-pill px-4">Cancel</button>
+        </div>
+        <div id="project-message" class="mt-3 d-none"></div>
+      </div>
+
+      <!-- Task form -->
+      <div id="task-form-panel" class="panel p-4 mb-4 d-none">
+        <h5 class="fw-bold mb-4">Create new task</h5>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Task title</label><input id="task-title" class="form-control" placeholder="Design feature page"/></div>
+          <div class="col-md-6"><label class="form-label">Project</label><select id="task-project" class="form-select"></select></div>
+          <div class="col-md-6"><label class="form-label">Assigned user</label><select id="task-assignee" class="form-select"></select></div>
+          <div class="col-md-6"><label class="form-label">Status</label><select id="task-status" class="form-select"><option value="todo">Todo</option><option value="in-progress">In progress</option><option value="done">Done</option></select></div>
+          <div class="col-md-6"><label class="form-label">Priority</label><select id="task-priority" class="form-select"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+          <div class="col-md-6"><label class="form-label">Due date</label><input id="task-due" type="date" class="form-control"/></div>
+          <div class="col-12"><label class="form-label">Description</label><textarea id="task-description" class="form-control" rows="3" placeholder="Add supporting details."></textarea></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button id="save-task" class="btn btn-grad rounded-pill px-4">Save task</button>
+          <button id="cancel-task" class="btn btn-ghost rounded-pill px-4">Cancel</button>
+        </div>
+        <div id="task-message" class="mt-3 d-none"></div>
+      </div>
+    </section>
+    <div id="app-alert" class="alert-err p-3 mt-3 d-none"></div>
+  </div>
+
+  <!-- hidden legacy btn needed by JS -->
+  <button id="logout-btn" class="d-none"></button>
+
+  <script>
+    const API_BASE='http://localhost:5000';
+    let currentUser=JSON.parse(localStorage.getItem('user')||'null');
+    let authToken=localStorage.getItem('token');
+
+    const appScreen=document.getElementById('app-screen');
+    const logoutBtn=document.getElementById('logout-btn');
+    const navLogoutBtn=document.getElementById('nav-logout-btn');
+    const logoutAction=document.getElementById('logout-action');
+    const appAlert=document.getElementById('app-alert');
+    const projectFormPanel=document.getElementById('project-form-panel');
+    const taskFormPanel=document.getElementById('task-form-panel');
+    const projectMembersSelect=document.getElementById('project-members');
+    const projectNameInput=document.getElementById('project-name');
+    const projectDescriptionInput=document.getElementById('project-description');
+    const projectMessage=document.getElementById('project-message');
+    const taskProjectSelect=document.getElementById('task-project');
+    const taskAssigneeSelect=document.getElementById('task-assignee');
+    const taskTitleInput=document.getElementById('task-title');
+    const taskDescriptionInput=document.getElementById('task-description');
+    const taskStatusSelect=document.getElementById('task-status');
+    const taskPrioritySelect=document.getElementById('task-priority');
+    const taskDueInput=document.getElementById('task-due');
+    const taskMessage=document.getElementById('task-message');
+    const tabButtons=Array.from(document.querySelectorAll('.tab-btn[data-tab]'));
+    const tabContents=Array.from(document.querySelectorAll('.tab-content-panel'));
+
+    function showAlert(el,text,ok=false){
+      el.textContent=text;
+      el.className=ok?'alert-ok p-3 mt-3':'alert-err p-3 mt-3';
+      text?el.classList.remove('d-none'):el.classList.add('d-none');
+    }
+    function setActiveTab(tabId){
+      tabButtons.forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
+      tabContents.forEach(s=>s.classList.toggle('active',s.id===tabId));
+    }
+    function showSectionPanel(panelId){
+      projectFormPanel.classList.toggle('d-none',panelId!=='project');
+      taskFormPanel.classList.toggle('d-none',panelId!=='task');
+      if(panelId==='project')projectFormPanel.scrollIntoView({behavior:'smooth',block:'start'});
+      if(panelId==='task')taskFormPanel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function authHeaders(){return{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`};}
+
+    function renderUsers(users){
+      document.getElementById('users-table').innerHTML=users.map(u=>`<tr><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${new Date(u.createdAt).toLocaleDateString()}</td></tr>`).join('');
+    }
+    function renderProjects(projects){
+      document.getElementById('projects-table').innerHTML=projects.map(p=>`<tr><td>${p.name}</td><td>${p.owner?.name||'Unknown'}</td><td>${p.members?.length||0}</td><td>${new Date(p.createdAt).toLocaleDateString()}</td><td><button class="btn btn-tbl btn-tbl-del btn-sm" onclick="deleteProject('${p._id}')">Delete</button></td></tr>`).join('');
+      taskProjectSelect.innerHTML=`<option value="">Select project</option>`+projects.map(p=>`<option value="${p._id}">${p.name}</option>`).join('');
+    }
+    function renderTasks(tasks){
+      document.getElementById('tasks-table').innerHTML=tasks.map(t=>`<tr><td>${t.title}</td><td>${t.project?.name||'Unknown'}</td><td>${t.assignedTo?.name||'Unassigned'}</td><td><span class="badge rounded-pill badge-${t.status}">${t.status}</span></td><td>${t.priority}</td><td>${t.dueDate?new Date(t.dueDate).toLocaleDateString():'—'}</td><td class="d-flex gap-1 flex-wrap"><button class="btn btn-tbl btn-sm" onclick="setTaskStatus('${t._id}','todo')">Todo</button><button class="btn btn-tbl btn-tbl-prog btn-sm" onclick="setTaskStatus('${t._id}','in-progress')">Progress</button><button class="btn btn-tbl btn-tbl-done btn-sm" onclick="setTaskStatus('${t._id}','done')">Done</button><button class="btn btn-tbl btn-tbl-del btn-sm" onclick="deleteTask('${t._id}')">Delete</button></td></tr>`).join('');
+    }
+    function renderMembers(users){
+      const opts=users.filter(u=>u.role==='member').map(u=>`<option value="${u._id}">${u.name} (${u.email})</option>`).join('');
+      projectMembersSelect.innerHTML=opts;
+      taskAssigneeSelect.innerHTML=`<option value="">Unassigned</option>${opts}`;
+    }
+
+    async function api(url,opts={}){
+      const r=await fetch(`${API_BASE}${url}`,{headers:authHeaders(),...opts});
+      if(!r.ok){const b=await r.json().catch(()=>({}));throw new Error(b.message||'Request failed');}
+      return r.json();
+    }
+    async function refreshAdminData(){
+      try{
+        const[dashboard,projects,tasks,users]=await Promise.all([api('/api/dashboard'),api('/api/projects'),api('/api/tasks'),api('/api/users')]);
+        document.getElementById('admin-total-tasks').textContent=dashboard.totalTasks??0;
+        document.getElementById('admin-todo-count').textContent=dashboard.todo??0;
+        document.getElementById('admin-done-count').textContent=dashboard.done??0;
+        document.getElementById('admin-overdue-count').textContent=dashboard.overdue??0;
+        document.getElementById('admin-total-projects').textContent=dashboard.totalProjects??0;
+        document.getElementById('admin-total-users').textContent=dashboard.totalUsers??0;
+        renderProjects(projects);renderTasks(tasks);renderUsers(users);renderMembers(users);
+      }catch(err){showAlert(appAlert,err.message);}
+    }
+    async function createProject(){
+      showAlert(projectMessage,'');
+      const name=projectNameInput.value.trim();
+      const description=projectDescriptionInput.value.trim();
+      const members=Array.from(projectMembersSelect.selectedOptions).map(o=>o.value);
+      if(!name)return showAlert(projectMessage,'Project name is required.');
+      try{
+        await api('/api/projects',{method:'POST',body:JSON.stringify({name,description,members})});
+        await refreshAdminData();
+        showAlert(projectMessage,'Project created successfully.',true);
+        projectNameInput.value='';projectDescriptionInput.value='';projectMembersSelect.selectedIndex=-1;
+        setTimeout(()=>showSectionPanel(),1500);
+      }catch(err){showAlert(projectMessage,err.message);}
+    }
+    async function createTask(){
+      showAlert(taskMessage,'');
+      const title=taskTitleInput.value.trim(),project=taskProjectSelect.value;
+      if(!title||!project)return showAlert(taskMessage,'Title and project are required.');
+      try{
+        await api('/api/tasks',{method:'POST',body:JSON.stringify({title,description:taskDescriptionInput.value.trim(),project,assignedTo:taskAssigneeSelect.value||undefined,status:taskStatusSelect.value,priority:taskPrioritySelect.value,dueDate:taskDueInput.value||undefined})});
+        await refreshAdminData();
+        showAlert(taskMessage,'Task created successfully.',true);
+        taskTitleInput.value='';taskDescriptionInput.value='';taskProjectSelect.value='';taskAssigneeSelect.value='';taskDueInput.value='';taskStatusSelect.value='todo';taskPrioritySelect.value='medium';
+        setTimeout(()=>showSectionPanel(),1500);
+      }catch(err){showAlert(taskMessage,err.message);}
+    }
+    async function setTaskStatus(id,status){
+      try{await api(`/api/tasks/${id}`,{method:'PUT',body:JSON.stringify({status})});await refreshAdminData();}
+      catch(err){showAlert(appAlert,err.message);}
+    }
+    async function deleteTask(id){
+      if(!confirm('Delete this task?'))return;
+      try{await api(`/api/tasks/${id}`,{method:'DELETE'});await refreshAdminData();}
+      catch(err){showAlert(appAlert,err.message);}
+    }
+    async function deleteProject(id){
+      if(!confirm('Delete this project? This cannot be undone.'))return;
+      try{await api(`/api/projects/${id}`,{method:'DELETE'});await refreshAdminData();}
+      catch(err){showAlert(appAlert,err.message);}
+    }
+    function logout(){localStorage.removeItem('token');localStorage.removeItem('user');window.location.href='admin-login.html';}
+
+    function startAdminApp(){
+      appScreen.classList.remove('d-none');navLogoutBtn.classList.remove('d-none');
+      showAlert(appAlert,'');setActiveTab('tab-projects');refreshAdminData();
+    }
+
+    [logoutBtn,navLogoutBtn,logoutAction].forEach(b=>b.addEventListener('click',logout));
+    document.getElementById('show-projects').addEventListener('click',()=>setActiveTab('tab-projects'));
+    document.getElementById('show-tasks').addEventListener('click',()=>setActiveTab('tab-tasks'));
+    document.getElementById('show-users').addEventListener('click',()=>setActiveTab('tab-users'));
+    document.getElementById('create-project-button').addEventListener('click',()=>showSectionPanel('project'));
+    document.getElementById('create-task-button').addEventListener('click',()=>showSectionPanel('task'));
+    document.getElementById('open-project-form').addEventListener('click',()=>showSectionPanel('project'));
+    document.getElementById('open-task-form').addEventListener('click',()=>showSectionPanel('task'));
+    document.getElementById('open-users-list').addEventListener('click',()=>refreshAdminData());
+    document.getElementById('save-project').addEventListener('click',createProject);
+    document.getElementById('save-task').addEventListener('click',createTask);
+    document.getElementById('cancel-project').addEventListener('click',()=>showSectionPanel());
+    document.getElementById('cancel-task').addEventListener('click',()=>showSectionPanel());
+    tabButtons.forEach(b=>b.addEventListener('click',()=>setActiveTab(b.dataset.tab)));
+
+    window.setTaskStatus=setTaskStatus;window.deleteTask=deleteTask;window.deleteProject=deleteProject;
+
+    (function init(){
+      if(!currentUser||!authToken){window.location.href='admin-login.html';return;}
+      if(currentUser.role!=='admin'){window.location.href='member-login.html';return;}
+      startAdminApp();
+    })();
+  </script>
+</body>
+</html>

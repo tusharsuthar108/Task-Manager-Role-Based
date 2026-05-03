@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow | Member Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;overscroll-behavior:none;}
+    html{background:radial-gradient(circle at top left,rgba(124,92,255,.16),transparent 24%),radial-gradient(circle at right,rgba(56,194,255,.1),transparent 18%),linear-gradient(180deg,#061020,#081327);background-attachment:fixed;background-size:100% 100%;}
+    body{background:transparent;color:#eef3ff;min-height:100vh;}
+    .sidebar{width:260px;min-height:100vh;position:sticky;top:0;height:100vh;overflow-y:auto;background:linear-gradient(180deg,rgba(7,18,41,.98),rgba(7,18,41,.88));border-right:1px solid rgba(255,255,255,.08);}
+    .nav-btn{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#eef3ff;border-radius:14px;padding:12px 16px;cursor:pointer;transition:background .2s,border-color .2s;}
+    .nav-btn:hover,.nav-btn.active{background:rgba(124,92,255,.12);border-color:rgba(124,92,255,.24);}
+    .stat-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:1.2rem;min-height:120px;}
+    .card-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:1.4rem;color:#eef3ff;}
+    .pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:.82rem;background:rgba(255,255,255,.08);}
+    .pill-todo{background:rgba(251,191,36,.18);color:#fbbf24;}
+    .pill-in-progress{background:rgba(124,92,255,.18);color:#a78bfa;}
+    .pill-done{background:rgba(94,234,212,.18);color:#5eead4;}
+    .btn-grad{background:linear-gradient(135deg,#7c5cff,#5eead4);border:none;color:#061020;font-weight:700;}
+    .btn-grad:hover{opacity:.88;color:#061020;}
+    .btn-ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#eef3ff;}
+    .btn-ghost:hover{background:rgba(255,255,255,.14);color:#eef3ff;}
+    .welcome-card{background:rgba(22,34,63,.95);border:1px solid rgba(255,255,255,.08);border-radius:1.4rem;}
+    /* Mobile offcanvas sidebar override */
+    .offcanvas{background:linear-gradient(180deg,rgba(7,18,41,.99),rgba(7,18,41,.95))!important;color:#eef3ff;}
+    .offcanvas-header .btn-close{filter:invert(1);}
+  </style>
+</head>
+<body>
+  <!-- Mobile topbar -->
+  <nav class="d-flex d-lg-none sticky-top justify-content-between align-items-center px-3 py-2" style="background:rgba(6,16,32,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.07);z-index:200;">
+    <span class="fw-bold" style="background:linear-gradient(135deg,#7c5cff,#5eead4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:1.1rem;">TaskFlow</span>
+    <button class="btn btn-ghost btn-sm" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">☰ Menu</button>
+  </nav>
+
+  <!-- Mobile offcanvas sidebar -->
+  <div class="offcanvas offcanvas-start" id="mobileSidebar" tabindex="-1">
+    <div class="offcanvas-header"><h5 class="offcanvas-title fw-bold">TaskFlow</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+    <div class="offcanvas-body d-flex flex-column">
+      <p class="small mb-3" style="color:#95a8d4;">Member workspace — tasks, projects, status updates.</p>
+      <div class="d-grid gap-2">
+        <button class="nav-btn mob-nav active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn mob-nav" data-page="projects">Projects</button>
+        <button class="nav-btn mob-nav" data-page="tasks">Tasks</button>
+      </div>
+      <div class="mt-auto pt-3 d-grid gap-2">
+        <button id="mob-refresh-btn" class="btn btn-ghost rounded-pill">Refresh data</button>
+        <button id="mob-logout-btn" class="btn btn-ghost rounded-pill">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex">
+    <!-- Desktop sidebar -->
+    <aside class="sidebar d-none d-lg-flex flex-column p-4">
+      <h4 class="fw-bold mb-1">TaskFlow</h4>
+      <p class="small mb-4" style="color:#95a8d4;">Member workspace with task progress and status updates.</p>
+      <div class="d-grid gap-2">
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="projects">Projects</button>
+        <button class="nav-btn" data-page="tasks">Tasks</button>
+      </div>
+      <div class="mt-auto pt-3 d-grid gap-2">
+        <button id="refresh-btn" class="btn btn-ghost rounded-pill">Refresh data</button>
+        <button id="logout-btn" class="btn btn-ghost rounded-pill">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-grow-1 p-3 p-md-4" style="min-width:0;">
+      <!-- Topbar -->
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+          <p class="mb-1 small" style="color:#95a8d4;">Member Dashboard</p>
+          <h3 class="fw-bold mb-0" id="member-greeting">Welcome back, member</h3>
+        </div>
+        <div class="welcome-card p-3">
+          <span class="small" style="color:#95a8d4;">Signed in as</span>
+          <div class="fw-bold fs-5" id="member-name">Loading...</div>
+          <small id="member-role" style="color:#95a8d4;">Role: member</small>
+        </div>
+      </div>
+
+      <!-- Dashboard page -->
+      <div id="dashboard-page" class="page-section">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3"><div class="stat-box p-3"><p class="text-uppercase small mb-1" style="color:#95a8d4;">Total tasks</p><h3 class="fw-bold mb-0" id="total-tasks">0</h3></div></div>
+          <div class="col-6 col-md-3"><div class="stat-box p-3"><p class="text-uppercase small mb-1" style="color:#95a8d4;">Todo</p><h3 class="fw-bold mb-0" id="todo-count">0</h3></div></div>
+          <div class="col-6 col-md-3"><div class="stat-box p-3"><p class="text-uppercase small mb-1" style="color:#95a8d4;">In progress</p><h3 class="fw-bold mb-0" id="progress-count">0</h3></div></div>
+          <div class="col-6 col-md-3"><div class="stat-box p-3"><p class="text-uppercase small mb-1" style="color:#95a8d4;">Done</p><h3 class="fw-bold mb-0" id="done-count">0</h3></div></div>
+        </div>
+        <h5 class="fw-bold mb-3">Assigned tasks</h5>
+        <div class="d-grid gap-3 mb-4" id="task-list"></div>
+        <h5 class="fw-bold mb-3">Your projects</h5>
+        <div class="d-grid gap-3" id="project-list"></div>
+      </div>
+
+      <!-- Projects page -->
+      <div id="projects-page" class="page-section d-none">
+        <h5 class="fw-bold mb-3">Project overview</h5>
+        <div class="d-grid gap-3" id="project-list-page"></div>
+      </div>
+
+      <!-- Tasks page -->
+      <div id="tasks-page" class="page-section d-none">
+        <h5 class="fw-bold mb-3">Task board</h5>
+        <div class="d-flex justify-content-between align-items-center p-3 mb-3 rounded-3" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);">
+          <span style="color:#95a8d4;">Update task status directly from the list.</span>
+          <strong id="task-summary">Loading tasks...</strong>
+        </div>
+        <div class="d-grid gap-3" id="task-board"></div>
+      </div>
+
+      <div id="auth-warning" class="p-3 rounded-3 mt-3 d-none" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#95a8d4;"></div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE='http://localhost:5000';
+    let currentUser=JSON.parse(localStorage.getItem('user')||'null');
+    let authToken=localStorage.getItem('token')||'';
+
+    const allNavBtns=Array.from(document.querySelectorAll('.nav-btn[data-page],.mob-nav[data-page]'));
+    const pages={dashboard:document.getElementById('dashboard-page'),projects:document.getElementById('projects-page'),tasks:document.getElementById('tasks-page')};
+    const authWarning=document.getElementById('auth-warning');
+
+    function setSection(page){
+      Object.keys(pages).forEach(k=>pages[k].classList.toggle('d-none',k!==page));
+      allNavBtns.forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+      // close offcanvas on mobile
+      const oc=document.getElementById('mobileSidebar');
+      if(oc){const inst=bootstrap.Offcanvas.getInstance(oc);if(inst)inst.hide();}
+    }
+    function updateHeader(){
+      if(currentUser){
+        document.getElementById('member-greeting').textContent=`Hello, ${currentUser.name}`;
+        document.getElementById('member-name').textContent=currentUser.name;
+        document.getElementById('member-role').textContent=`Role: ${currentUser.role}`;
+      }
+    }
+    async function apiFetch(url,opts={}){
+      if(!authToken)throw new Error('Missing auth token');
+      const r=await fetch(`${API_BASE}${url}`,{headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},...opts});
+      if(!r.ok){const b=await r.json().catch(()=>({}));throw new Error(b.message||`Request failed ${r.status}`);}
+      return r.json();
+    }
+    function statusPill(status){return`<span class="pill pill-${status}">${status.replace('-',' ')}</span>`;}
+    function renderTaskCard(task){
+      const due=task.dueDate?new Date(task.dueDate).toLocaleDateString():'No deadline';
+      const d=document.createElement('article');d.className='card-item p-3';
+      d.innerHTML=`<div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h6 class="fw-bold mb-0">${task.title}</h6>${statusPill(task.status)}</div><p class="small mb-2" style="color:#95a8d4;">${task.description||'No description provided.'}</p><p class="small mb-2" style="color:#95a8d4;">Project: ${task.project?.name||'Unknown'} &nbsp;|&nbsp; Due: ${due}</p><div class="d-flex gap-2 flex-wrap"><button class="btn btn-ghost btn-sm rounded-pill" onclick="updateTaskStatus('${task._id}','todo')">Todo</button><button class="btn btn-ghost btn-sm rounded-pill" onclick="updateTaskStatus('${task._id}','in-progress')">In progress</button><button class="btn btn-grad btn-sm rounded-pill" onclick="updateTaskStatus('${task._id}','done')">Done</button></div>`;
+      return d;
+    }
+    function renderProjectCard(project){
+      const mc=project.members?.length||0;
+      const d=document.createElement('article');d.className='card-item p-3';
+      d.innerHTML=`<div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h6 class="fw-bold mb-0">${project.name}</h6><span class="pill">${mc} member${mc===1?'':'s'}</span></div><p class="small mb-2" style="color:#95a8d4;">${project.description||'No project description available.'}</p><div class="d-flex justify-content-between small" style="color:#95a8d4;"><span>Owner: ${project.owner?.name||'Unknown'}</span><span>${new Date(project.createdAt).toLocaleDateString()}</span></div>`;
+      return d;
+    }
+    async function fetchDashboard(){
+      try{
+        const data=await apiFetch('/api/dashboard');
+        document.getElementById('total-tasks').textContent=data.totalTasks??0;
+        document.getElementById('todo-count').textContent=data.todo??0;
+        document.getElementById('progress-count').textContent=data.inProgress??0;
+        document.getElementById('done-count').textContent=data.done??0;
+        document.getElementById('task-summary').textContent=`${data.recentTasks?.length||0} recent assigned tasks`;
+        const tl=document.getElementById('task-list');tl.innerHTML='';
+        (data.recentTasks||[]).slice(0,5).forEach(t=>tl.append(renderTaskCard(t)));
+      }catch(err){authWarning.textContent='Unable to load dashboard. Please refresh or login again.';authWarning.classList.remove('d-none');}
+    }
+    async function fetchProjects(){
+      const projects=await apiFetch('/api/projects');
+      const dl=document.getElementById('project-list'),pl=document.getElementById('project-list-page');
+      dl.innerHTML='';pl.innerHTML='';
+      if(!projects.length){const e=document.createElement('div');e.className='card-item p-3';e.innerHTML='<p class="mb-0 small" style="color:#95a8d4;">No projects found. Ask your admin to assign you to a project.</p>';dl.append(e);pl.append(e.cloneNode(true));return;}
+      projects.forEach(p=>{dl.append(renderProjectCard(p));pl.append(renderProjectCard(p));});
+    }
+    async function fetchTasks(){
+      const tasks=await apiFetch('/api/tasks');
+      const tb=document.getElementById('task-board');tb.innerHTML='';
+      if(!tasks.length){const e=document.createElement('div');e.className='card-item p-3';e.innerHTML='<p class="mb-0 small" style="color:#95a8d4;">No tasks assigned yet.</p>';tb.append(e);return;}
+      tasks.forEach(t=>tb.append(renderTaskCard(t)));
+    }
+    async function updateTaskStatus(id,status){
+      try{await apiFetch(`/api/tasks/${id}`,{method:'PUT',body:JSON.stringify({status})});await refreshData();}
+      catch(err){authWarning.textContent=err.message;authWarning.classList.remove('d-none');}
+    }
+    async function refreshData(){await Promise.all([fetchDashboard(),fetchProjects(),fetchTasks()]);}
+    function logout(){localStorage.removeItem('token');localStorage.removeItem('user');window.location.href='member-login.html';}
+
+    allNavBtns.forEach(b=>b.addEventListener('click',()=>setSection(b.dataset.page)));
+    document.getElementById('refresh-btn').addEventListener('click',refreshData);
+    document.getElementById('logout-btn').addEventListener('click',logout);
+    document.getElementById('mob-refresh-btn').addEventListener('click',refreshData);
+    document.getElementById('mob-logout-btn').addEventListener('click',logout);
+
+    window.updateTaskStatus=async function(id,status){try{await updateTaskStatus(id,status);}catch(err){console.error(err);}};
+
+    (async function init(){
+      if(!currentUser||!authToken){window.location.href='member-login.html';return;}
+      if(currentUser.role==='admin'){window.location.href='admin.html';return;}
+      updateHeader();setSection('dashboard');
+      try{await refreshData();}catch(err){console.error(err);}
+    })();
+  </script>
+</body>
+</html>
